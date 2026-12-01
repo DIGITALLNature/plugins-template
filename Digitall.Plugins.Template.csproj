@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <PackageId>Digitall.Plugins.Template</PackageId>
+    <Version>0.1.0</Version>
+    <PackageType>Template</PackageType>
+    <Authors>DIGITALL Nature GmbH</Authors>
+    <Description>Native .NET project template for DIGITALL Dataverse plugins.</Description>
+    <PackageTags>dotnet-new;template;dataverse;plugins</PackageTags>
+    <PackageLicenseExpression>MS-PL</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/DIGITALLNature/plugins-template</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/DIGITALLNature/plugins-template</RepositoryUrl>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <ContentTargetFolders>content</ContentTargetFolders>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="content\**\*" Exclude="content\**\bin\**;content\**\obj\**" Pack="true" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

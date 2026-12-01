@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json.schemastore.org/template",
+  "author": "DIGITALL Nature GmbH",
+  "classifications": [
+    "Dataverse",
+    "Plugin"
+  ],
+  "description": "Creates a DIGITALL Dataverse plugin package project.",
+  "identity": "Digitall.Plugins.Template",
+  "name": "DIGITALL Dataverse Plugin",
+  "shortName": "digitall-plugin",
+  "sourceName": "TemplateProject",
+  "preferNameDirectory": true,
+  "primaryOutputs": [
+    {
+      "path": "TemplateProject.csproj"
+    }
+  ],
+  "symbols": {
+    "namespace": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "Root namespace for generated source. Defaults to the project name."
+    },
+    "safeNamespace": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "safe_namespace"
+    },
+    "effectiveNamespace": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "namespace",
+        "fallbackVariableName": "safeNamespace"
+      },
+      "replaces": "TemplateNamespace"
+    }
+  },
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  }
+}
