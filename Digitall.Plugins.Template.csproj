@@ -17,11 +17,11 @@
     <ContentTargetFolders>content</ContentTargetFolders>
     <NoDefaultExcludes>true</NoDefaultExcludes>
     <EnableDefaultItems>false</EnableDefaultItems>
-    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <NoWarn>$(NoWarn);NU5110;NU5111;NU5128</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="content\**\*" Exclude="content\**\bin\**;content\**\obj\**" Pack="true" />
+    <Content Include="content\**\*" Exclude="content\**\bin\**;content\**\obj\**;content\**\packages.lock.json" Pack="true" />
     <None Include="README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 

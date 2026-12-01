@@ -5,7 +5,7 @@
     "Dataverse",
     "Plugin"
   ],
-  "description": "Creates a DIGITALL Dataverse plugin package project.",
+  "description": "Creates a DIGITALL Dataverse plugin solution with a starter test.",
   "identity": "Digitall.Plugins.Template",
   "name": "DIGITALL Dataverse Plugin",
   "shortName": "digitall-plugin",
@@ -13,14 +13,80 @@
   "preferNameDirectory": true,
   "primaryOutputs": [
     {
-      "path": "TemplateProject.csproj"
+      "path": "TemplateProject/TemplateProject.csproj"
     }
   ],
   "symbols": {
+    "projectName": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "identity",
+      "replaces": "TemplateProject"
+    },
     "namespace": {
       "type": "parameter",
       "datatype": "text",
       "description": "Root namespace for generated source. Defaults to the project name."
+    },
+    "dgtp-connection": {
+      "type": "parameter",
+      "datatype": "text",
+      "defaultValue": "REPLACE_ME",
+      "description": "Named dgtp connection; unsupported values become REPLACE_ME."
+    },
+    "solution": {
+      "type": "parameter",
+      "datatype": "text",
+      "defaultValue": "REPLACE_ME",
+      "description": "Solution unique name; unsupported values become REPLACE_ME."
+    },
+    "publisher-prefix": {
+      "type": "parameter",
+      "datatype": "text",
+      "defaultValue": "REPLACE_ME",
+      "description": "Publisher prefix; unsupported values become REPLACE_ME."
+    },
+    "safeConnection": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": {
+        "source": "dgtp-connection",
+        "steps": [
+          {
+            "regex": "\\A(?![A-Za-z0-9._ -]*[A-Za-z0-9._-][A-Za-z0-9._ -]*\\z)[\\s\\S]*\\z",
+            "replacement": "REPLACE_ME"
+          }
+        ]
+      },
+      "replaces": "__DGTP_CONNECTION_NAME__"
+    },
+    "safeSolution": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": {
+        "source": "solution",
+        "steps": [
+          {
+            "regex": "\\A(?![A-Za-z0-9._-]+\\z)[\\s\\S]*\\z",
+            "replacement": "REPLACE_ME"
+          }
+        ]
+      },
+      "replaces": "__DGTP_SOLUTION__"
+    },
+    "safePublisherPrefix": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": {
+        "source": "publisher-prefix",
+        "steps": [
+          {
+            "regex": "\\A(?![A-Za-z0-9._-]+\\z)[\\s\\S]*\\z",
+            "replacement": "REPLACE_ME"
+          }
+        ]
+      },
+      "replaces": "__DGTP_PUBLISHER_PREFIX__"
     },
     "safeNamespace": {
       "type": "derived",

@@ -1,0 +1,98 @@
+trigger: none
+pr: none
+
+variables:
+  BuildConfiguration: Release
+  publisherPrefix: '__DGTP_PUBLISHER_PREFIX__'
+  solutionUniqueName: '__DGTP_SOLUTION__'
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: build
+    displayName: Build Plugin Packages
+    jobs:
+      - job: build
+        steps:
+          - task: UseDotNet@2
+            displayName: Use .NET 10
+            inputs:
+              packageType: sdk
+              useGlobalJson: true
+              workingDirectory: '$(Build.SourcesDirectory)'
+          - script: dotnet restore "TemplateProject.slnx"
+            displayName: Restore NuGet packages
+            workingDirectory: '$(Build.SourcesDirectory)'
+          - script: dotnet build "TemplateProject.slnx" --configuration $(BuildConfiguration) --no-restore
+            displayName: Build solution
+            workingDirectory: '$(Build.SourcesDirectory)'
+          - script: dotnet exec "TemplateProject.Tests/bin/$(BuildConfiguration)/net10.0/TemplateProject.Tests.dll" --report-trx --results-directory "$(Agent.TempDirectory)"
+            displayName: Run tests
+            workingDirectory: '$(Build.SourcesDirectory)'
+          - task: PublishTestResults@2
+            displayName: Publish test results
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: VSTest
+              testResultsFiles: '**/*.trx'
+              searchFolder: '$(Agent.TempDirectory)'
+              failTaskOnFailedTests: true
+              failTaskOnMissingResultsFile: true
+              testRunTitle: TUnit Test Results
+          - task: CopyFiles@2
+            displayName: Copy Plugin Packages to Staging Directory
+            inputs:
+              SourceFolder: '$(Build.SourcesDirectory)'
+              Contents: |
+                TemplateProject/bin/$(BuildConfiguration)/*.nupkg
+                global.json
+                .config/dotnet-tools.json
+              TargetFolder: '$(Build.ArtifactStagingDirectory)'
+          - task: PublishPipelineArtifact@1
+            displayName: Publish Plugin Packages as Pipeline Artifacts
+            inputs:
+              targetPath: '$(Build.ArtifactStagingDirectory)'
+              artifact: plugins
+              publishLocation: pipeline
+
+  - stage: register
+    displayName: Register Plugin Packages
+    dependsOn: build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: register
+        environment: '<configure-azure-environment>'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - download: none
+                - download: current
+                  artifact: plugins
+                - task: UseDotNet@2
+                  displayName: Use .NET 10
+                  inputs:
+                    packageType: sdk
+                    useGlobalJson: true
+                    workingDirectory: '$(Pipeline.Workspace)/plugins'
+                - script: dotnet tool restore
+                  displayName: Install dgtp
+                  workingDirectory: '$(Pipeline.Workspace)/plugins'
+                - task: PowerPlatformToolInstaller@2
+                  displayName: Install Power Platform Build Tools
+                  inputs:
+                    DefaultVersion: true
+                - task: PowerPlatformSetConnectionVariables@2
+                  displayName: Power Platform Set Connection Variables
+                  inputs:
+                    authenticationType: PowerPlatformSPN
+                    PowerPlatformSPN: '<configure-power-platform-service-connection>'
+                - script: dotnet tool run dgtp -- plugin push "TemplateProject/bin/$(BuildConfiguration)/*.nupkg" --publisher-prefix "$PUBLISHER_PREFIX" --solution "$SOLUTION_UNIQUE_NAME" --non-interactive
+                  displayName: Register Plugin Packages
+                  workingDirectory: '$(Pipeline.Workspace)/plugins'
+                  env:
+                    PUBLISHER_PREFIX: $(publisherPrefix)
+                    SOLUTION_UNIQUE_NAME: $(solutionUniqueName)
+                    DGTP_CONNECTION_STRING: $(PowerPlatformSetConnectionVariables.BuildTools.DataverseConnectionString)
+                    DGTP_NON_INTERACTIVE: 'true'
