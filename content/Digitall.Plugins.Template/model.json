@@ -1,0 +1,12 @@
+{
+  "$schema": "https://raw.githubusercontent.com/DIGITALLNature/DigitallPower/beta/schemas/codegeneration/v2/dotnet.schema.json",
+  "version": 2,
+  "type": "dotnet",
+  "namespace": "TemplateNamespace.Model",
+  "entities": {
+    "names": ["account"]
+  },
+  "output": {
+    "target": "Framework"
+  }
+}
