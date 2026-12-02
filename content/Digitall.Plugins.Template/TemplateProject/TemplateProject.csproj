@@ -8,6 +8,7 @@
     <RootNamespace>TemplateNamespace</RootNamespace>
     <PackageId>TemplateProject</PackageId>
     <Version>1.0.0</Version>
+    <StaticAnalysisCodeType>ProdLib</StaticAnalysisCodeType>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
 

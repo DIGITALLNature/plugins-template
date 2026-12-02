@@ -6,6 +6,7 @@
     <IsTestProject>true</IsTestProject>
     <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
     <NoWarn>$(NoWarn);NU1701;NU1702</NoWarn>
+    <StaticAnalysisCodeType>Test</StaticAnalysisCodeType>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Digitall.Dataverse.Testing" Version="1.1.0" />
